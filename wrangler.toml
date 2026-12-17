@@ -1,4 +1,4 @@
-name = "litube-discord-mcp"
+name = "discord-mcp-706c06"
 main = "index.ts"
 compatibility_date = "2026-12-17"
 compatibility_flags = ["nodejs_compat"]
