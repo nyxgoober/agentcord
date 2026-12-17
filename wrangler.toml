@@ -1,0 +1,9 @@
+name = "litube-discord-mcp"
+main = "index.ts"
+compatibility_date = "2026-12-17"
+compatibility_flags = ["nodejs_compat"]
+
+# Set both secrets before deploying:
+#   npx wrangler secret put DISCORD_BOT_TOKEN
+#   npx wrangler secret put MCP_SECRET
+# For local dev, copy .dev.vars.example to .dev.vars and fill them in there.
