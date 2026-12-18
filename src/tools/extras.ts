@@ -62,10 +62,34 @@ export function register(server: ToolServer, call: Call) {
       username: z.string().optional(),
       avatar_url: z.string().optional(),
       embeds: z.array(z.any()).max(10).optional(),
+      components: z.array(z.any()).max(40).optional()
+        .describe("Message components. With components_v2, at most 40 total components."),
+      components_v2: z.boolean().default(false)
+        .describe("Set the IS_COMPONENTS_V2 flag (32768). Message can then only contain components."),
+      flags: z.number().int().optional()
+        .describe("Extra flags: SUPPRESS_EMBEDS=4, SUPPRESS_NOTIFICATIONS=4096."),
       thread_id: z.string().optional(),
     },
-    ({ webhook_id, webhook_token, thread_id, ...rest }) =>
-      call("POST", `/webhooks/${webhook_id}/${webhook_token}?${query({ wait: true, thread_id })}`, clean(rest))
+    async ({ webhook_id, webhook_token, thread_id, content, embeds, components, components_v2, flags, ...rest }) => {
+      if (components_v2 && (content || embeds?.length)) {
+        return {
+          error: 400,
+          detail: "Components v2 messages can only contain components — omit content and embeds.",
+        };
+      }
+
+      const messageFlags = (flags ?? 0) | (components_v2 ? 1 << 15 : 0);
+      return call(
+        "POST",
+        `/webhooks/${webhook_id}/${webhook_token}?${query({
+          wait: true,
+          thread_id,
+          // Non-application-owned webhooks ignore `components` unless this is set.
+          with_components: components ? true : undefined,
+        })}`,
+        clean({ ...rest, content, embeds, components, flags: messageFlags || undefined })
+      );
+    }
   );
 
   // ---------- Invites ----------

@@ -81,7 +81,7 @@ export const TOOL_DESCRIPTIONS: Record<string, string> = {
   create_webhook: "Create a webhook in a channel, optionally with an avatar URL.",
   edit_webhook: "Edit a webhook's name, channel or avatar.",
   delete_webhook: "Delete a webhook.",
-  execute_webhook: "Send a message through a webhook and wait for the resulting message.",
+  execute_webhook: "Send a message through a webhook and wait for the result. Supports Components v2 via components_v2 + components.",
 
   // invites
   list_invites: "List a guild's invites.",
