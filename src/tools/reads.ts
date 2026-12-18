@@ -43,16 +43,24 @@ export function register(server: ToolServer, call: Call) {
       limit: z.number().int().min(1).max(100).default(50),
       before: z.string().optional(),
       after: z.string().optional(),
+      raw: z.boolean().default(false)
+        .describe("Return the full Discord message JSON instead of a compact summary"),
     },
-    async ({ channel_id, limit, before, after }) => {
+    async ({ channel_id, limit, before, after, raw }) => {
       const r = await call("GET", `/channels/${channel_id}/messages?${query({ limit, before, after })}`);
       if (!Array.isArray(r)) return r;
+      if (raw) return r;
+
       return r.map((m) => ({
         id: m.id,
         author: m.author?.username,
         author_id: m.author?.id,
         content: m.content,
         timestamp: m.timestamp,
+        embeds: m.embeds,
+        components: m.components,
+        // IS_COMPONENTS_V2 (1 << 15): text lives in components, not content.
+        components_v2: ((m.flags ?? 0) & (1 << 15)) !== 0,
         attachments: m.attachments?.map((a: any) => a.url),
         pinned: m.pinned,
       }));

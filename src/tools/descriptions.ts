@@ -43,7 +43,7 @@ export const TOOL_DESCRIPTIONS: Record<string, string> = {
   get_guild: "Get a guild with approximate member and presence counts.",
   get_member: "Get a guild member.",
   list_members: "List guild members with pagination. Requires the Server Members intent.",
-  read_messages: "Read recent messages from a channel. Requires the Message Content intent for text.",
+  read_messages: "Read recent messages with embeds and Components v2 components as JSON. raw=true returns full Discord message objects. Requires Message Content intent for text.",
   get_audit_log: "Read a guild's audit log with optional filters.",
 
   // messages
