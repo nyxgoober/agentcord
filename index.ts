@@ -9,7 +9,7 @@ function createServer() {
   const props = getMcpAuthContext()?.props as { discordToken?: string } | undefined;
   if (!props?.discordToken) throw new Error("DISCORD_BOT_TOKEN is not configured");
 
-  const server = new McpServer({ name: "discord", version: "0.2.0" });
+  const server = new McpServer({ name: "AgentCord", version: "0.3.0" });
   registerAll(server, makeClient(props.discordToken));
   return server;
 }

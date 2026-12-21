@@ -57,7 +57,7 @@ export function register(server: ToolServer, call: Call) {
     "execute_webhook",
     {
       webhook_id: z.string(),
-      webhook_token: z.string(),
+      webhook_token: z.string().optional().describe("Looked up automatically if omitted"),
       content: z.string().max(2000).optional(),
       username: z.string().optional(),
       avatar_url: z.string().optional(),
@@ -78,10 +78,18 @@ export function register(server: ToolServer, call: Call) {
         };
       }
 
+      let token = webhook_token;
+      if (!token) {
+        const hook = await call("GET", `/webhooks/${webhook_id}`);
+        if (hook.error !== undefined) return hook;
+        if (!hook.token) return { error: 400, detail: "This webhook has no token and cannot be executed." };
+        token = hook.token;
+      }
+
       const messageFlags = (flags ?? 0) | (components_v2 ? 1 << 15 : 0);
       return call(
         "POST",
-        `/webhooks/${webhook_id}/${webhook_token}?${query({
+        `/webhooks/${webhook_id}/${token}?${query({
           wait: true,
           thread_id,
           // Non-application-owned webhooks ignore `components` unless this is set.

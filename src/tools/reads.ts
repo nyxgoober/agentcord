@@ -1,12 +1,17 @@
 import { z } from "zod";
+import { message, tidy } from "../format";
 import { type Call, type ToolServer, gid, makeT, query } from "../util";
 
 export function register(server: ToolServer, call: Call) {
   const t = makeT(server);
 
-  t("get_guild", { guild_id: gid }, ({ guild_id }) =>
-    call("GET", `/guilds/${guild_id}?with_counts=true`)
-  );
+  t("get_guild", { guild_id: gid }, async ({ guild_id }) => {
+    const g = await call("GET", `/guilds/${guild_id}?with_counts=true`);
+    if (g.error !== undefined) return g;
+    // The full lists have their own tools; counts keep this readable.
+    const { roles, emojis, stickers, ...rest } = g;
+    return { ...rest, role_count: roles?.length, emoji_count: emojis?.length, sticker_count: stickers?.length };
+  });
 
   t("get_member", { guild_id: gid, user_id: z.string() }, ({ guild_id, user_id }) =>
     call("GET", `/guilds/${guild_id}/members/${user_id}`)
@@ -44,26 +49,14 @@ export function register(server: ToolServer, call: Call) {
       before: z.string().optional(),
       after: z.string().optional(),
       raw: z.boolean().default(false)
-        .describe("Return the full Discord message JSON instead of a compact summary"),
+        .describe("Return all Discord message fields instead of a compact summary"),
     },
     async ({ channel_id, limit, before, after, raw }) => {
       const r = await call("GET", `/channels/${channel_id}/messages?${query({ limit, before, after })}`);
       if (!Array.isArray(r)) return r;
-      if (raw) return r;
+      if (raw) return tidy(r);
 
-      return r.map((m) => ({
-        id: m.id,
-        author: m.author?.username,
-        author_id: m.author?.id,
-        content: m.content,
-        timestamp: m.timestamp,
-        embeds: m.embeds,
-        components: m.components,
-        // IS_COMPONENTS_V2 (1 << 15): text lives in components, not content.
-        components_v2: ((m.flags ?? 0) & (1 << 15)) !== 0,
-        attachments: m.attachments?.map((a: any) => a.url),
-        pinned: m.pinned,
-      }));
+      return r.map(message);
     }
   );
 

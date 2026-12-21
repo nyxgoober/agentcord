@@ -1,4 +1,4 @@
-# Litube Discord MCP
+# AgentCord
 
 A stateless MCP server on Cloudflare Workers that exposes Discord guild, channel,
 message, role, moderation and auto-moderation tools through a bot token.
@@ -51,6 +51,12 @@ OpenCode (`opencode.jsonc`):
 }
 ```
 
+## Confirmations
+
+`get_*`, `list_*` and `read_*` tools are marked `readOnlyHint`, so clients can
+run them without asking. Everything else is a write. These are hints: the client
+decides, so you may need to set read-only tools to "always allow" in its settings.
+
 ## Layout
 
 ```
@@ -58,6 +64,7 @@ index.ts          Worker entry: Bearer check, handler factory, routing
 src/client.ts     Discord API client with 429/5xx retries
 src/util.ts       Shared types, schemas, tool registration wrapper
 src/perms.ts      Discord permission flags and bit helpers
+src/format.ts     Compact output, readable errors, secret redaction
 src/tools/        One module per tool group, plus descriptions.ts
 ```
 

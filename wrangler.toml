@@ -1,4 +1,4 @@
-name = "discord-mcp-706c06"
+name = "agentcord"
 main = "index.ts"
 compatibility_date = "2026-12-17"
 compatibility_flags = ["nodejs_compat"]

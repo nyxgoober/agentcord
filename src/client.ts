@@ -40,7 +40,7 @@ export function makeClient(token: string): Call {
   return async function call(method, path, body, reason) {
     const headers: Record<string, string> = {
       Authorization: `Bot ${token}`,
-      "User-Agent": "DiscordBot (mcp-discord, 0.2)",
+      "User-Agent": "DiscordBot (AgentCord, 0.3)",
     };
 
     // FormData carries its own multipart Content-Type (with boundary) — let

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { channelType } from "../format";
 import { bits, names } from "../perms";
 import {
   type Call,
@@ -16,6 +17,7 @@ const decode = (ch: any) =>
   ch && Array.isArray(ch.permission_overwrites)
     ? {
         ...ch,
+        type_name: channelType(ch.type),
         permission_overwrites: ch.permission_overwrites.map((o: any) => ({
           id: o.id,
           type: o.type === 0 ? "role" : "member",
@@ -46,7 +48,7 @@ export function register(server: ToolServer, call: Call) {
     if (!Array.isArray(r)) return r;
     return r
       .sort((a, b) => a.position - b.position)
-      .map((c) => ({ id: c.id, name: c.name, type: c.type, parent_id: c.parent_id, position: c.position }));
+      .map((c) => ({ id: c.id, name: c.name, type: c.type, type_name: channelType(c.type), parent_id: c.parent_id, position: c.position }));
   });
 
   t("get_channel", { channel_id: cid }, async ({ channel_id }) =>

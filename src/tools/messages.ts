@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { message } from "../format";
 import {
   type Call,
   type ToolServer,
@@ -33,9 +34,10 @@ export function register(server: ToolServer, call: Call) {
         ...(reply_to ? { message_reference: { message_id: reply_to } } : {}),
       })
   );
-  t("get_message", { channel_id: cid, message_id: mid }, ({ channel_id, message_id }) =>
-    call("GET", `/channels/${channel_id}/messages/${message_id}`)
-  );
+  t("get_message", { channel_id: cid, message_id: mid }, async ({ channel_id, message_id }) => {
+    const r = await call("GET", `/channels/${channel_id}/messages/${message_id}`);
+    return r.error !== undefined ? r : message(r);
+  });
   t(
     "edit_message",
     {
@@ -65,7 +67,10 @@ export function register(server: ToolServer, call: Call) {
   );
 
   // ---------- Pins ----------
-  t("list_pins", { channel_id: cid }, ({ channel_id }) => call("GET", `/channels/${channel_id}/pins`));
+  t("list_pins", { channel_id: cid }, async ({ channel_id }) => {
+    const r = await call("GET", `/channels/${channel_id}/pins`);
+    return Array.isArray(r) ? r.map(message) : r;
+  });
   t("pin_message", { channel_id: cid, message_id: mid, reason }, ({ channel_id, message_id, reason }) =>
     call("PUT", `/channels/${channel_id}/pins/${message_id}`, undefined, reason)
   );

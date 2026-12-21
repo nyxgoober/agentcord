@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { describeError, format } from "./format";
 import { TOOL_DESCRIPTIONS } from "./tools/descriptions";
 
 // ---------------------------------------------------------------------------
@@ -61,6 +62,24 @@ export function query(params: Record<string, QueryValue>) {
 export const toColor = (c?: string | number) =>
   c === undefined ? undefined : typeof c === "number" ? c : parseInt(c.replace("#", ""), 16);
 
+/** Every get_/list_/read_ tool only issues GET requests. */
+const READ_ONLY = /^(get|list|read)_/;
+/** Writes that only add something and never overwrite or remove. */
+const ADDITIVE = /^(create_|send_message$|execute_webhook$|add_|pin_message$)/;
+
+/** MCP hints that let clients run reads without asking and confirm the rest. */
+export function annotations(name: string) {
+  const readOnly = READ_ONLY.test(name);
+  const title = name.replace(/_/g, " ");
+  return {
+    title: title[0].toUpperCase() + title.slice(1),
+    readOnlyHint: readOnly,
+    destructiveHint: !readOnly && !ADDITIVE.test(name),
+    idempotentHint: readOnly,
+    openWorldHint: true,
+  };
+}
+
 /**
  * Register a tool with SDK v2's config object, JSON-encode the result and
  * mark failures with `isError` so clients/models can tell success from error.
@@ -72,6 +91,7 @@ export function makeT(server: ToolServer) {
       {
         description: TOOL_DESCRIPTIONS[name] ?? name.replace(/_/g, " "),
         inputSchema: z.object(schema),
+        annotations: annotations(name),
       },
       async (args: any) => {
         let out: unknown;
@@ -84,9 +104,10 @@ export function makeT(server: ToolServer) {
         }
         // The API client returns { error, detail } instead of throwing.
         if (out && typeof out === "object" && "error" in out) failed = true;
+        const result = failed ? describeError(out as any) : format(out);
 
         return {
-          content: [{ type: "text" as const, text: JSON.stringify(out ?? null, null, 2) }],
+          content: [{ type: "text" as const, text: JSON.stringify(result) }],
           ...(failed ? { isError: true as const } : {}),
         };
       }
