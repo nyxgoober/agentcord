@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 nyxgoober <nyxgoober@duck.com> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
 # AgentCord
 
 A stateless MCP server on Cloudflare Workers that exposes Discord guild, channel,
@@ -69,3 +72,7 @@ src/tools/        One module per tool group, plus descriptions.ts
 ```
 
 `npm run typecheck` checks the whole project without emitting files.
+
+## License
+
+AGPL-3.0-or-later — see [LICENSE](LICENSE) for the full text.

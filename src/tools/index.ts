@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 nyxgoober <nyxgoober@duck.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import type { Call, ToolServer } from "../util";
 import { register as settings } from "./settings";
 import { register as channels } from "./channels";

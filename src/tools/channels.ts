@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 nyxgoober <nyxgoober@duck.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { z } from "zod";
 import { channelType } from "../format";
 import { bits, names } from "../perms";

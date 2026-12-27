@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 nyxgoober <nyxgoober@duck.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 /**
  * Discord permission flags (bit positions), per the current API docs.
  * Values are kept as bits, not bitmasks — `bits()` builds the mask.

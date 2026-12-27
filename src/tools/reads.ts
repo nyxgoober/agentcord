@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 nyxgoober <nyxgoober@duck.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { z } from "zod";
 import { message, tidy } from "../format";
 import { type Call, type ToolServer, gid, makeT, query } from "../util";

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 nyxgoober <nyxgoober@duck.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 /**
  * Turns Discord's verbose JSON into compact, readable tool output.
  * Applied to every tool result by the registration wrapper in util.ts.
